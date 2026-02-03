@@ -1,0 +1,461 @@
+﻿/* Google Fonts: Add to your index.html or _Host.cshtml in <head>:
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
+*/
+
+
+
+body, .budget-container {
+    background: #0a2e1a !important;
+}
+
+.budget-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+/* Fix background image */
+.budget-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url('/500sek.png') no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* Header */
+
+/* Rubrikrad */
+.budget-header,
+h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: #23213a;
+    margin: 2rem 0 1.2rem 0;
+    letter-spacing: -1px;
+    font-family: 'Share Tech Mono', 'Roboto Mono', 'Consolas', monospace, Arial, sans-serif;
+}
+
+.budget-header .oi,
+h3 .oi {
+    font-size: 2.3rem;
+    color: #23213a;
+    margin-right: 0.2rem;
+    font-weight: 700;
+    line-height: 1;
+    font-family: inherit;
+}
+
+/* Form */
+
+/* Form-behållare */
+.budget-form-container {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 6px 32px 0 rgba(44, 62, 80, 0.10), 0 1.5px 4px 0 rgba(44, 62, 80, 0.08);
+    padding: 2.5rem 2rem 2rem 2rem;
+    margin-top: 2rem;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Form-rubrik */
+.budget-form-container h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #2d0a3a;
+    margin-bottom: 1.5rem;
+    letter-spacing: -1px;
+}
+
+/* Form-layout */
+.budget-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+/* Form-rad */
+.budget-form-row {
+    display: flex;
+    gap: 1rem;
+}
+
+/* Text- och nummerfält */
+.budget-form input[type="text"],
+.budget-form input[type="number"] {
+    padding: 0.7rem 1rem;
+    border: 1.5px solid #e0d7f3;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    background: #faf8fd;
+    transition: border 0.2s;
+    outline: none;
+    width: 100%;
+}
+
+/* Fokus på fält */
+.budget-form input[type="text"]:focus,
+.budget-form input[type="number"]:focus {
+    border: 1.5px solid #7c3aed;
+    background: #f3f0fa;
+}
+
+/* Etikett */
+.budget-form label {
+    font-size: 1rem;
+    color: #4b3869;
+    margin-left: 0.3rem;
+}
+
+/* Checkbox */
+.budget-form input[type="checkbox"] {
+    accent-color: #7c3aed;
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+/* Knappar */
+.budget-form button,
+.budget-form input[type="button"],
+.budget-form input[type="submit"] {
+    background: linear-gradient(90deg, #7c3aed 0%, #a78bfa 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1.8rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px 0 rgba(124, 58, 237, 0.10);
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    margin-top: 0.5rem;
+}
+
+/* Hover på knappar */
+.budget-form button:hover,
+.budget-form input[type="button"]:hover,
+.budget-form input[type="submit"]:hover {
+    background: linear-gradient(90deg, #a78bfa 0%, #7c3aed 100%);
+    box-shadow: 0 4px 16px 0 rgba(124, 58, 237, 0.18);
+    transform: translateY(-2px) scale(1.03);
+}
+
+/* Lista */
+
+/* Budgetlista */
+.budget-list {
+    margin-top: 1.5rem;
+}
+
+/* Budgetpost */
+.budget-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 0.5rem 0.7rem 0;
+    border-bottom: 1px solid #eee;
+    font-size: 1.1rem;
+}
+
+.budget-item:last-child {
+    border-bottom: none;
+}
+
+.budget-item > span {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.1rem;
+    word-break: break-word;
+}
+
+/* Inkomstfärg */
+.income {
+    color: #2ecc40;
+    font-weight: 500;
+}
+
+/* Utgiftsfärg */
+.expense {
+    color: #ff2222;
+    font-weight: 500;
+}
+
+.budget-item .add-person-btn,
+.budget-item button[type="button"] {
+    margin-left: 0.5rem;
+    background: #a78bfa;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.4rem 0.7rem;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.budget-item .add-person-btn:hover,
+.budget-item button[type="button"]:hover {
+    background: #7c3aed;
+}
+
+.budget-item .delete-person-btn,
+.budget-item button[aria-label="delete"] {
+    background: none;
+    color: #ff2222;
+    font-size: 2rem;
+    margin-left: 0.5rem;
+    border: none;
+    box-shadow: none;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.2s;
+}
+
+.budget-item .delete-person-btn:hover,
+.budget-item button[aria-label="delete"]:hover {
+    color: #b91c1c;
+}
+
+.budget-item span span {
+    color: #888;
+    font-size: 1rem;
+    margin-left: 0.5rem;
+    font-weight: 400;
+}
+
+/* Total */
+
+/* Totalsumma */
+.total {
+    font-size: 1.4rem;
+    font-weight: bold;
+    margin: 1.2rem 0 0.7rem 0;
+}
+
+/* Personinput */
+.budget-person-input {
+    padding: 0.7rem 1rem;
+    border: 1.5px solid #e0d7f3;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    background: #faf8fd;
+    transition: border 0.2s;
+    outline: none;
+    width: 100%;
+    margin-right: 0.5rem;
+}
+
+/* Fokus på personinput */
+.budget-person-input:focus {
+    border: 1.5px solid #7c3aed;
+    background: #f3f0fa;
+}
+
+/* Responsiv design */
+@media (max-width: 600px) {
+    .budget-form-container {
+        padding: 1.2rem 0.5rem;
+    }
+    .budget-form-row {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .budget-list {
+        margin-top: 1rem;
+    }
+    .budget-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.3rem;
+        padding: 1rem 0.3rem 1rem 0.3rem;
+    }
+    .budget-item > span {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+        font-size: 1rem;
+        width: 100%;
+    }
+    .budget-item > div {
+        display: flex;
+        flex-direction: row;
+        gap: 0.3rem;
+        align-items: center;
+        justify-content: flex-end;
+        width: 100%;
+        margin-top: 0.2rem;
+    }
+    .budget-item .add-person-btn,
+    .budget-item button[type="button"] {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        font-size: 1.1rem;
+        min-width: 32px;
+        min-height: 32px;
+        border-radius: 8px;
+    }
+    .budget-item .delete-person-btn,
+    .budget-item button[aria-label="delete"] {
+        font-size: 1.5rem;
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+    }
+    .total {
+        font-size: 1.1rem;
+        margin: 1rem 0 0.5rem 0;
+    }
+}
+
+/* Personlista */
+
+/* Lista över personer */
+.person-list {
+    margin: 1rem 0 1.5rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Person-val */
+.person-select {
+    background: #f3f0fa;
+    border: 1.5px solid #e0d7f3;
+    border-radius: 8px;
+    padding: 0.4rem 1.2rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s, border 0.2s;
+}
+
+/* Aktiv och hover-state för person-val */
+.person-select.active,
+.person-select:hover {
+    background: #7c3aed;
+    color: #fff;
+    border: 1.5px solid #7c3aed;
+}
+
+/* Ta bort person-knapp */
+.delete-person-btn {
+    margin-left: 4px;
+    color: #fff;
+    background: #e74c3c;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-weight: bold;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.2s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    outline: none;
+}
+
+.delete-person-btn:hover,
+.delete-person-btn:focus {
+    background: #c0392b;
+    transform: scale(1.1);
+}
+
+/* Lägg till person */
+.add-person-btn {
+    background: linear-gradient(90deg, #7c3aed 0%, #a78bfa 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1.5rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px 0 rgba(124, 58, 237, 0.10);
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    margin-left: 0.5rem;
+    height: 48px;
+    display: flex;
+    align-items: center;
+}
+
+.add-person-btn:hover,
+.add-person-btn:focus {
+    background: linear-gradient(90deg, #a78bfa 0%, #7c3aed 100%);
+    box-shadow: 0 4px 16px 0 rgba(124, 58, 237, 0.18);
+    transform: translateY(-2px) scale(1.03);
+}
+
+.add-person-btn[style*="background:#f3f0fa"] {
+    background: #f3f0fa !important;
+    color: #7c3aed !important;
+    border: 1.5px solid #e0d7f3;
+    box-shadow: none;
+}
+.add-person-btn[style*="background:#f3f0fa"]:hover {
+    background: #ede9fe !important;
+}
+
+/* Budget list and money-related text */
+.budget-item > span,
+.income,
+.expense,
+.total {
+    font-family: 'Share Tech Mono', 'Roboto Mono', 'Consolas', monospace, Arial, sans-serif;
+}
+
+
+.budget-item > div {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 90px;
+}
+
+.budget-item .add-person-btn,
+.budget-item button[type="button"] {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    font-size: 1.2rem;
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 8px;
+    margin-left: 0;
+    margin-right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.budget-item .delete-person-btn,
+.budget-item button[aria-label="delete"] {
+    font-size: 1.7rem;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    margin-left: 0;
+    margin-right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

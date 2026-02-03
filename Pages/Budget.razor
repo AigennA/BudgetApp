@@ -1,0 +1,347 @@
+﻿@page "/budget"
+@using System.Linq
+@using System.Threading.Tasks
+@inject BudgetService budgetService
+@inject IJSRuntime JS
+
+<h3>
+    <span style="font-weight:700;font-size:2.3rem;line-height:1;">$</span>
+    Min Budget
+</h3>
+
+<div class="budget-container">
+
+    <!-- Personval och tillägg -->
+    <div class="budget-form-row">
+        <input class="budget-person-input"
+               placeholder="Namn (t.ex. Anna)"
+               @bind="newPerson"
+               @onkeydown="HandlePersonInputKeydown" />
+        <button type="button" class="add-person-btn" @onclick="AddPersonAsync">     
+            Lägg till person
+        </button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(selectedPerson))
+    {
+        <!-- Visar aktiv person -->
+        <p><strong>Aktiv person:</strong> @selectedPerson</p>
+    }
+
+    @if (people.Count > 0)
+    {
+        <div class="person-list">
+            @foreach (var person in people)
+            {
+                <span style="display:inline-flex;align-items:center;">
+                    @if (editingPerson == person)
+                    {
+                        <input class="budget-person-input"
+                               style="width:110px;margin-right:4px;"
+                               value="@editingPersonName"
+                               @oninput="e => editingPersonName = e.Value?.ToString() ?? string.Empty"
+                               @onkeydown="e => HandleEditPersonKeydown(e, person)"
+                               @onblur="() => SavePersonName(person)" />
+                        <button type="button" class="add-person-btn" style="padding:0 10px;font-size:1.1rem;height:32px;margin-left:2px;" @onclick="()=>SavePersonName(person)">
+                            ✔
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="person-select @(selectedPerson == person ? "active" : "")"
+                                @onclick="() => SelectPerson(person)">
+                            @person
+                        </button>
+                        <button type="button"
+                                class="add-person-btn"
+                                style="padding:0 10px;font-size:1.1rem;height:32px;margin-left:2px;background:#f3f0fa;color:#7c3aed;"
+                                @onclick="() => EditPerson(person)">
+                            ✎
+                        </button>
+                    }
+                    <button type="button"
+                            class="delete-person-btn"
+                            @onclick="@(() => DeletePersonSync(person))">
+                        ×
+                    </button>
+                </span>
+            }
+        </div>
+    }
+
+    <!-- Formulär för budgetpost -->
+    <div class="budget-form-container">
+        <form class="budget-form" @onsubmit="OnSubmit">
+            <div class="budget-form-row">
+                <input type="text" placeholder="Beskrivning" @bind="title" @ref="titleInput" />
+                <input type="number" placeholder="Belopp" @bind="amount" />
+            </div>
+            <div class="budget-form-row">
+                <input type="checkbox" id="income" @bind="isIncome" />
+                <label for="income">Inkomst</label>
+            </div>
+
+            <button type="submit">
+                @(editingId == null ? "Lägg till" : "Uppdatera")
+            </button>
+
+            @if (editingId != null)
+            {
+                <!-- Avbryt redigering -->
+                <button type="button" @onclick="Avbryt">
+                    Avbryt
+                </button>
+            }
+        </form>
+    </div>
+
+    @if (!string.IsNullOrEmpty(selectedPerson))
+    {
+        var personItems = localItems
+            .Where(x => x.Person?.Trim() == selectedPerson.Trim())
+            .OrderBy(x => x.Id)
+            .ToList();
+
+        var total = personItems.Where(x => x.IsIncome).Sum(x => x.Amount) - personItems.Where(x => !x.IsIncome).Sum(x => x.Amount);
+
+        <div class="total">
+            <strong>Totalt för @selectedPerson: @total SEK</strong>
+        </div>
+        <div class="budget-list">
+            @for (int i = 0; i < personItems.Count; i++)
+            {
+                var item = personItems[i];
+                decimal partialTotal = 0;
+                for (int j = 0; j <= i; j++)
+                {
+                    partialTotal += personItems[j].IsIncome
+                        ? personItems[j].Amount
+                        : -personItems[j].Amount;
+                }
+                <div class="budget-item">
+                    <span class="@(item.IsIncome ? "income" : "expense")">
+                        @item.Title – @item.Amount SEK
+                        (@(item.IsIncome ? "Inkomst" : "Utgift"))
+                        @if (!item.IsIncome)
+                        {
+                            <span style="margin-left:10px;color:#888;">
+                                (Kvar efter utgift: @partialTotal SEK)
+                            </span>
+                        }
+                    </span>
+                    <div>
+                        <button type="button" class="add-person-btn" style="padding:0 10px;font-size:1.1rem;height:32px;margin-left:2px;" @onclick="() => EditItem(item)">
+                            ✎
+                        </button>
+                        <button type="button" @onclick="() => DeleteItem(item.Id)">
+                            ❌
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    
+
+</div>
+
+@code {
+    private ElementReference titleInput;
+
+    private string newPerson = "";
+    private string selectedPerson = "";
+    private List<string> people = new();
+    private List<BudgetItem> localItems = new();
+    private string title = "";
+
+    private decimal amount = 0;
+    private bool isIncome = false;
+
+    private int? editingId = null;
+
+    private bool _loaded = false;
+
+    private string? editingPerson = null;
+    private string editingPersonName = "";
+
+    private async Task AddPersonAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(newPerson))
+        {
+            if (!people.Contains(newPerson))
+                people.Add(newPerson);
+
+            selectedPerson = newPerson;
+            newPerson = "";
+            await SavePeopleAsync();
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnSubmit()
+    {
+        if (string.IsNullOrEmpty(selectedPerson))
+            return;
+
+        if (editingId == null)
+        {
+            var newItem = new BudgetItem
+            {
+                Title = title,
+                Amount = amount,
+                IsIncome = isIncome,
+                Person = selectedPerson
+            };
+            localItems.Add(newItem);
+            await SaveItemsAsync();
+        }
+        else
+        {
+            var item = localItems.First(x => x.Id == editingId.Value);
+            item.Title = title;
+            item.Amount = amount;
+            item.IsIncome = isIncome;
+            item.Person = selectedPerson;
+            editingId = null;
+            await SaveItemsAsync();
+        }
+
+        await ResetForm();
+    }
+
+    // Edits selected item
+    private async Task EditItem(BudgetItem item)
+    {
+        title = item.Title;
+        amount = item.Amount;
+        isIncome = item.IsIncome;
+        selectedPerson = item.Person;
+        editingId = item.Id;
+
+        await titleInput.FocusAsync();
+    }
+
+    // Deletes selected item
+    private async Task DeleteItem(int id)
+    {
+        var item = localItems.FirstOrDefault(x => x.Id == id);
+        if (item != null)
+        {
+            localItems.Remove(item);
+            await SaveItemsAsync();
+        }
+
+        if (editingId == id)
+        {
+            editingId = null;
+            await ResetForm();
+        }
+    }
+
+    // Cancels editing
+    private async Task Avbryt()
+    {
+        editingId = null;
+        await ResetForm();
+    }
+
+    // Resets the form
+    private async Task ResetForm()
+    {
+        title = "";
+        amount = 0;
+        isIncome = false;
+
+        await titleInput.FocusAsync();
+    }
+
+    private void SelectPerson(string person)
+    {
+        if (selectedPerson == person)
+            return;
+
+        selectedPerson = person;
+    }
+
+    private async Task SavePeopleAsync()
+    {
+        await JS.InvokeVoidAsync("budgetStorage.savePeople", people);
+    }
+
+    private async Task SaveItemsAsync()
+    {
+        await JS.InvokeVoidAsync("budgetStorage.saveItems", localItems);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_loaded)
+        {
+            var loadedPeople = await JS.InvokeAsync<List<string>>("budgetStorage.loadPeople");
+            people = loadedPeople ?? new List<string>();
+            var loadedItems = await JS.InvokeAsync<List<BudgetItem>>("budgetStorage.loadItems");
+            localItems = loadedItems ?? new List<BudgetItem>();
+            _loaded = true;
+            StateHasChanged();
+        }
+    }
+
+    private async void HandlePersonInputKeydown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Task.Yield();
+            await AddPersonAsync();
+        }
+    }
+
+    private void DeletePersonSync(string person)
+    {
+        people.Remove(person);
+        if (selectedPerson == person)
+            selectedPerson = people.FirstOrDefault() ?? "";
+        _ = SavePeopleAsync();
+        StateHasChanged();
+    }
+
+    private void EditPerson(string person)
+    {
+        editingPerson = person;
+        editingPersonName = person;
+    }
+
+    private async Task SavePersonName(string oldName)
+    {
+        if (!string.IsNullOrWhiteSpace(editingPersonName) && editingPersonName != oldName)
+        {
+            var idx = people.IndexOf(oldName);
+            if (idx >= 0)
+            {
+                people[idx] = editingPersonName;
+                foreach (var item in localItems.Where(x => x.Person == oldName))
+                    item.Person = editingPersonName;
+                if (selectedPerson == oldName)
+                    selectedPerson = editingPersonName;
+                await SavePeopleAsync();
+                await SaveItemsAsync();
+            }
+        }
+        editingPerson = null;
+        StateHasChanged();
+    }
+
+    private async void HandleEditPersonKeydown(KeyboardEventArgs e, string oldName)
+    {
+        if (e.Key == "Enter")
+        {
+            await SavePersonName(oldName);
+        }
+        else if (e.Key == "Escape")
+        {
+            editingPerson = null;
+            StateHasChanged();
+        }
+    }
+}
